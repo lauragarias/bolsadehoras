@@ -2,6 +2,7 @@
 
 import { useFormState, useFormStatus } from "react-dom";
 import { login, type EstadoLogin } from "./actions";
+import { Logo } from "@/components/Logo";
 
 function BotonEntrar() {
   const { pending } = useFormStatus();
@@ -18,10 +19,10 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-navy px-4 py-12">
       <div className="w-full max-w-md">
-        <div className="mb-8 text-center text-white">
-          <p className="display text-6xl text-pink">✱</p>
-          <h1 className="mt-2 text-2xl font-extrabold text-white">Portal de clientes</h1>
-          <p className="mt-1 text-base text-white/70">Laura G.Arias · SEO Local &amp; Webs con propósito</p>
+        <div className="mb-8 flex flex-col items-center text-center text-white">
+          <Logo variant="blanco" className="h-12 w-auto" />
+          <h1 className="mt-5 text-2xl font-extrabold text-white">Portal de clientes</h1>
+          <p className="mt-1 text-base text-white/70">SEO Local &amp; Webs con propósito</p>
         </div>
 
         <form action={formAction} className="card space-y-5">

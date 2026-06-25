@@ -3,6 +3,7 @@ import { getSesion } from "@/lib/session";
 import { listRecords, resumirBolsa, formatDuracion, TABLES, type AirtableRecord } from "@/lib/airtable";
 import { Cronometro, type ClienteTimer } from "./Cronometro";
 import { AdminClienteCard, type ClienteVista } from "./AdminClienteCard";
+import { Logo } from "@/components/Logo";
 
 export const dynamic = "force-dynamic";
 
@@ -80,8 +81,8 @@ export default async function AdminPage() {
       <header className="bg-navy text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5">
           <div>
-            <p className="display text-2xl text-pink">✱ Laura G.Arias</p>
-            <p className="text-sm text-white/70">Panel de administración</p>
+            <Logo variant="blanco" className="h-8 w-auto" />
+            <p className="mt-1 text-sm text-white/70">Panel de administración</p>
           </div>
           <a href="/logout" className="btn-outline border-white text-white hover:bg-white hover:text-navy">Salir</a>
         </div>

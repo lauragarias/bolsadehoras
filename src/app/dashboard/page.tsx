@@ -8,6 +8,7 @@ import {
   TABLES,
 } from "@/lib/airtable";
 import { BolsaHoras } from "@/components/BolsaHoras";
+import { Logo } from "@/components/Logo";
 import { FormTarea, FormCredencial } from "./Formularios";
 
 export const dynamic = "force-dynamic";
@@ -39,8 +40,8 @@ export default async function DashboardCliente() {
       <header className="bg-navy text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-5">
           <div>
-            <p className="display text-2xl text-pink">✱ Laura G.Arias</p>
-            <p className="text-sm text-white/70">Tu portal</p>
+            <Logo variant="blanco" className="h-8 w-auto" />
+            <p className="mt-1 text-sm text-white/70">Tu portal</p>
           </div>
           <div className="flex items-center gap-4">
             <span className="hidden text-sm text-white/80 sm:inline">Hola, {nombre}</span>
