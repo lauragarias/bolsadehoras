@@ -32,6 +32,27 @@ export async function darAccesoCliente(_prev: EstadoAdmin, formData: FormData): 
   }
 }
 
+/** Cerrar o reabrir una bolsa de horas (estado Abierta/Cerrada). */
+export async function cambiarEstadoBolsa(_prev: EstadoAdmin, formData: FormData): Promise<EstadoAdmin> {
+  const sesion = await getSesion();
+  if (sesion?.role !== "admin") return { error: "No autorizado." };
+
+  const bolsaId = String(formData.get("bolsaId") || "");
+  const estado = String(formData.get("estado") || "");
+  if (!bolsaId || (estado !== "Abierta" && estado !== "Cerrada")) {
+    return { error: "Datos inválidos." };
+  }
+
+  try {
+    await updateRecord(TABLES.bolsa, bolsaId, { estado });
+    revalidatePath("/admin");
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { error: "No se pudo cambiar el estado." };
+  }
+}
+
 /** Laura crea una tarea para un cliente (también va a Todoist). */
 export async function crearTareaAdmin(_prev: EstadoAdmin, formData: FormData): Promise<EstadoAdmin> {
   const sesion = await getSesion();

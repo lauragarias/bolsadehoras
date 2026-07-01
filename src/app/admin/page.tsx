@@ -49,10 +49,10 @@ export default async function AdminPage() {
   const clientesTimer: ClienteTimer[] = conBolsa.map((c) => ({
     id: c.id,
     nombre: c.fields["Cliente"] || "Cliente",
-    bolsas: (bolsasPorCliente.get(c.id) || []).map((b) => {
-      const r = resumirBolsa(b);
-      return { id: r.id, nombre: `${r.nombre} · ${formatDuracion(r.restantesSeg)} libres`, restantesSeg: r.restantesSeg };
-    }),
+    bolsas: (bolsasPorCliente.get(c.id) || [])
+      .map(resumirBolsa)
+      .filter((r) => r.estado !== "Cerrada")
+      .map((r) => ({ id: r.id, nombre: `${r.nombre} · ${formatDuracion(r.restantesSeg)} libres`, restantesSeg: r.restantesSeg })),
     tareas: (tareasPorCliente.get(c.id) || [])
       .filter((t) => t.fields["Estado"] !== "Hecha" && t.fields["Estado"] !== "Cancelada")
       .map((t) => ({ id: t.id, titulo: t.fields["Tarea"] || "Tarea" })),
@@ -66,6 +66,8 @@ export default async function AdminPage() {
     bolsas: (bolsasPorCliente.get(c.id) || []).map((b) => {
       const r = resumirBolsa(b);
       return {
+        id: r.id,
+        estado: r.estado || "Abierta",
         nombre: r.nombre,
         porcentaje: r.porcentaje,
         restantes: formatDuracion(r.restantesSeg),
