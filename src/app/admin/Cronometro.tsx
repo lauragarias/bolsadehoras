@@ -28,6 +28,7 @@ export function Cronometro({ clientes }: { clientes: ClienteTimer[] }) {
   const [segundos, setSegundos] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState<string | null>(null);
+  const [preguntar, setPreguntar] = useState(false);
   const inicioRef = useRef<Date | null>(null);
 
   const cliente = useMemo(() => clientes.find((c) => c.id === clienteId), [clientes, clienteId]);
@@ -49,6 +50,16 @@ export function Cronometro({ clientes }: { clientes: ClienteTimer[] }) {
     if (!inicioRef.current) inicioRef.current = new Date();
     setCorriendo(true);
     setMensaje(null);
+    setPreguntar(false);
+  }
+
+  // Si vas a empezar "en blanco" (sin tarea ni notas), pregunta en qué trabajas.
+  function intentarEmpezar() {
+    if (segundos === 0 && !tareaId && !notas.trim()) {
+      setPreguntar(true);
+      return;
+    }
+    play();
   }
   function pausa() {
     setCorriendo(false);
@@ -148,7 +159,7 @@ export function Cronometro({ clientes }: { clientes: ClienteTimer[] }) {
         <p className="font-display text-6xl leading-none text-white tabular-nums">{reloj(segundos)}</p>
         <div className="flex flex-wrap gap-3">
           {!corriendo ? (
-            <button onClick={play} className="btn-primary">▶ {segundos > 0 ? "Reanudar" : "Empezar"}</button>
+            <button onClick={intentarEmpezar} className="btn-primary">▶ {segundos > 0 ? "Reanudar" : "Empezar"}</button>
           ) : (
             <button onClick={pausa} className="btn-secondary">⏸ Pausar</button>
           )}
@@ -162,6 +173,51 @@ export function Cronometro({ clientes }: { clientes: ClienteTimer[] }) {
       </div>
 
       {mensaje && <p className="mt-3 text-sm font-semibold text-yellow">{mensaje}</p>}
+
+      {/* Popup: ¿en qué estás trabajando? (al empezar sin especificar) */}
+      {preguntar && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 text-ink shadow-xl">
+            <h3 className="display text-3xl text-pink">¿En qué estás trabajando?</h3>
+            <p className="mt-1 text-sm text-grayText">
+              Apúntalo para que la sesión de <strong>{cliente?.nombre || "este cliente"}</strong> quede con contexto. Puedes empezar igual si prefieres.
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="label">Lo que vas a hacer</label>
+                <input
+                  autoFocus
+                  className="input"
+                  placeholder="Ej.: Optimizar la ficha de Google"
+                  value={notas}
+                  onChange={(e) => setNotas(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") play();
+                  }}
+                />
+              </div>
+              {cliente?.tareas.length ? (
+                <div>
+                  <label className="label">…o vincúlalo a una tarea (opcional)</label>
+                  <select className="input" value={tareaId} onChange={(e) => setTareaId(e.target.value)}>
+                    <option value="">— sin tarea —</option>
+                    {cliente.tareas.map((t) => (
+                      <option key={t.id} value={t.id}>{t.titulo}</option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <button onClick={() => setPreguntar(false)} className="btn-outline">Cancelar</button>
+              <button onClick={play} className="btn-secondary">Empezar sin especificar</button>
+              <button onClick={play} className="btn-primary">Empezar ▶</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
